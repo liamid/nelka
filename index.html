@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vianočný darček</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+ <style>
+  :root {
+    --bg-pink-1: #ffe4ee;
+    --bg-pink-2: #ffc2d9;
+    --card-bg: #fff9fb;
+    --accent: #e11d74;
+    --accent-hover: #be125f;
+    --text-main: #3b1026;
+    --text-muted: #7c3a5a;
+    --border-soft: #f7c8dc;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    min-height: 100vh;
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(155deg, var(--bg-pink-1) 0%, var(--bg-pink-2) 100%);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column; /* TOTO opravuje ukladanie sekcií pod seba namiesto vedľa seba */
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 540px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 28px 22px;
+    box-shadow: 0 16px 40px rgba(190, 18, 95, 0.12);
+    text-align: center;
+  }
+
+  .screen {
+    display: none;
+  }
+
+  .screen.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h1, h2 {
+    font-family: "Poppins", Georgia, serif;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    line-height: 1.25;
+  }
+
+  h1 {
+    font-size: 1.85rem;
+  }
+
+  h2 {
+    font-size: 1.55rem;
+  }
+
+  p.subtitle {
+    color: var(--text-muted);
+    font-size: 0.98rem;
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  #pin-input {
+    width: 100%;
+    max-width: 240px;
+    padding: 13px 16px;
+    font-size: 1.25rem;
+    letter-spacing: 0.25em;
+    text-align: center;
+    border: 2px solid var(--border-soft);
+    border-radius: 14px;
+    background: #ffffff;
+    color: var(--text-main);
+    margin-bottom: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  #pin-input:focus {
+    border-color: var(--accent);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.2s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    background: #ffe8f1;
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+  }
+
+  .btn-secondary:hover {
+    background: #ffd6e7;
+  }
+
+  .error-msg, .info-msg {
+    margin-top: 12px;
+    min-height: 22px;
+    font-size: 0.92rem;
+    font-weight: 500;
+  }
+
+  .error-msg {
+    color: #be123c;
+  }
+
+  .info-msg {
+    color: var(--text-muted);
+  }
+
+  /* 2 čisté okienka bez textu, len s bodkami */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .choice-card {
+    background: #ffffff;
+    border: 2px solid var(--border-soft);
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 170px;
+    box-shadow: 0 8px 20px rgba(225, 29, 116, 0.06);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  }
+
+  .choice-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    background: #fff0f6;
+    box-shadow: 0 12px 26px rgba(225, 29, 116, 0.14);
+  }
+
+  .choice-emoji {
+    font-size: 3.4rem;
+    line-height: 1;
+    display: block;
+  }
+
+  /* Obsah listu */
+  .letter-box {
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: left;
+    line-height: 1.7;
+    font-size: 1rem;
+    color: var(--text-main);
+    margin: 16px 0 22px;
+  }
+
+  .letter-box p + p {
+    margin-top: 12px;
+  }
+
+  /* Galéria fotiek */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin: 16px 0 22px;
+  }
+
+  .gallery-item {
+    background: #ffffff;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    display: block;
+    background: #ffeef5;
+  }
+
+  .gallery-caption {
+    padding: 8px 10px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+
+  /* Pomocné skrývanie */
+  .skryte,
+  #srdiecko-btn.skryte,
+  #finale-cast.skryte {
+    display: none !important;
+  }
+
+  /* Srdiečko v pravom dolnom rohu */
+  #srdiecko-btn.srdiecko-tlacidlo {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    font-size: 42px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 9999;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
+    animation: srdieckoVyskoci 0.35s ease;
+    transition: transform 0.2s ease;
+  }
+
+  #srdiecko-btn.srdiecko-tlacidlo:hover {
+    transform: scale(1.18);
+  }
+
+  @keyframes srdieckoVyskoci {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Čistá záverečná časť bez bieleho obdĺžnika */
+  #finale-cast.finale-sekcia {
+    width: 100%;
+    max-width: 760px;
+    margin: 80px auto 50px;
+    padding: 20px;
+    text-align: center;
+    background: transparent;
+    box-shadow: none;
+    border: none;
+  }
+
+  #finale-cast.finale-sekcia h2 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+  }
+
+  #finale-cast.finale-sekcia p {
+    font-size: 1.3rem;
+    margin-bottom: 28px;
+  }
+
+  .finale-media {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .finale-media img {
+    max-width: 280px;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 1. KROK: PIN -->
+    <section id="screen-pin" class="screen active">
+      <h1>Zadaj špeciálny pin kód</h1>
+      <p class="subtitle">hint: výročie </p>
+      <input
+        type="password"
+        id="pin-input"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="••••••"
+        autocomplete="off"
+      />
+      <div class="btn-group">
+        <button type="button" id="unlock-btn" class="btn-primary">Odomknúť</button>
+      </div>
+      <p id="pin-error" class="error-msg"></p>
+    </section>
+
+    <!-- 2. KROK: OTÁZKA -->
+    <section id="screen-question" class="screen">
+      <h1>Prijmeš môj vianočný darček?</h1>
+      <p class="subtitle">hmm...</p>
+      <div class="btn-group">
+        <button type="button" class="btn-primary" onclick="goTo('screen-hub')">yess</button>
+        <button type="button" class="btn-secondary" onclick="handleNo()">nope</button>
+      </div>
+      <p id="question-msg" class="info-msg"></p>
+    </section>
+
+    <!-- 3. KROK: 2 ČISTÉ OKIENKA S ČERVENOU A MODROU BODKOU -->
+    <section id="screen-hub" class="screen">
+      <div class="choices-grid">
+        <!-- Okienko 1: Červená bodka -> List -->
+        <div class="choice-card" onclick="goTo('screen-letter')" aria-label="Červená bodka">
+          <span class="choice-emoji" aria-hidden="true">🔴</span>
+        </div>
+
+        <!-- Okienko 2: Modrá bodka -> Galéria -->
+        <div class="choice-card" onclick="goTo('screen-gallery')" aria-label="Modrá bodka">
+          <span class="choice-emoji" aria-hidden="true">🔵</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4A. KROK: LIST -->
+    <section id="screen-letter" class="screen">
+      <h2>List</h2>
+      <div class="letter-box">
+        <p>Milá Nelka,</p>
+        <p>
+          
+tento list ti píšem kvôli tomu, že sú tu Vianoce. Vianoce sú o tom, že človek je s ľuďmi, ktorých má rád, je s tými najbližšími. Pre mňa si medzi najbližšími samozrejme ty, tak mi dovoľ, aby som ti dal tento list.
+Na začiatok ti chcem popriať pekné sviatky, aby si si oddýchla, aby si sa cítila dobre a užila toto voľno, pretože si ho zaslúžiš. Tento rok bol pre teba veľmi náročný a chcem ti povedať to, že som na teba veľmi pyšný, zvládla si ho na jedničku. Ak si niekedy mala pocit beznádeje, alebo vyhorenia, je to úplne pochopiteľné. Možno si mala pocit, že nie si dostatočná a že to nezvládaš. Ale zvládaš to a som na teba veľmi proud. Si veľmi silná osoba a prajem ti všetko iba to najlepšie.
+Chcem ti povedať to, že si veľmi vážim náš vzťah, aj keď to tak niekedy nevyzerá. Každý moment s tebou je pre mňa veľmi vzácny, ale zároveň veľmi dôležitý, pretože ťa veľmi ľúbim – každým dňom viac a viac a veľmi si to užívam. Sure, určite máme svoje chvíle keď sa hádame, ale to sú také problémy, ktoré sú v každom vzťahu, takže v tom nie sme iní od ostatných. Ale to je jediná vec ktorú s nimi máme spoločnú, pretože my sme najlepší na svete a kým máme jeden druhého, tak to je hlavné ❤️.
+Keď som na začiatku spomínal to, že si mala náročný rok, tak si dovolím tvrdiť, že za určitú časť môžem ja. Týmto listom by som sa ti chcel ospravedlniť za všetky zlé veci, ktoré sa medzi nami stali. Ver mi, že nikdy nebolo mojim úmyslom ublížiť ti akýmkoľvek spôsobom, ale bohužiaľ, stali sa isté veci a teraz ich už nezmením. Jediné, čo môžem urobiť je to, že si budem na to dávať väčší pozor. Urobím všetko pre to, aby si sa pri mne cítila bezpečne a komfortne. 
+Zároveň sa ti aj chcem poďakovať za tento rok 2026. Neviem, či by som povedal to, že bol najlepší, ale svojim spôsobom bol unikátny, mali sme svoje ups and downs a ja verím, že budeme mať už iba ups ❤️.  Bez ohľadu na to, čo zle sa stalo, si myslím, že sa nám stalo aj veľa dobrého a ja som ti vďačný za každú jednu chvíľu, či už futbaly, na ktoré sme spolu boli, Hiphop žije, ktorý som si s tebou užil, alebo iba klasické hangouts u mňa doma, kde sme len tak spolu ležali. Každý jeden moment má pre mňa veľkú hodnotu a aj keď to niekedy tak nevyzerá, tak som do teba zamilovaný poza uši 🤭.
+Keď som ti išiel písať tento list, išiel som do toho s tým, že ti vyznám moju lásku. Lenže mojej lásky k tebe je toľko, že by na to nestačilo ani 10 kníh. Veľmi ťa ľúbim Neli!!! Ďakujem ti veľmi pekne za celý rok 2026 a verím, že 2027 bude oveľa lepší 💕💕
+
+
+          
+        </p>
+        <p>Tvoj</p>
+        <p> Vilo</p>
+      </div>
+      <button type="button" class="btn-secondary" onclick="goTo('screen-hub')">Späť</button>
+    </section>
+
+    <!-- 4B. KROK: GALÉRIA FOTIEK -->
+    <section id="screen-gallery" class="screen">
+      <h2>Our story</h2>
+      <p class="subtitle">Najviac emotional love story</p>
+
+      <div class="gallery-item"><img src="galeria/fotka1.jpeg" alt="Fotka 1"><div class="gallery-caption">3.10.2025 - naša prvá spoločná fotka, tu sme ešte nevedeli, čo nás spolu čaká 😍</div></div>
+<div class="gallery-item"><img src="galeria/fotka2.jpeg" alt="Fotka 2"><div class="gallery-caption">29.11.2025 - Tu si prvý raz bola u mňa, a zároveň si prvý raz bola so mnou na futbale 🥹</div></div>
+<div class="gallery-item"><img src="galeria/fotka3.jpeg" alt="Fotka 3"><div class="gallery-caption">Tu sme boli prvý krát spolu v kine na FNAFko hihi</div></div>
+<div class="gallery-item"><img src="galeria/fotka4.jpeg" alt="Fotka 4"><div class="gallery-caption">Tu sme strávili nášho prvého Valentína, it was so romantic, ❤️❤️❤️</div></div>
+<div class="gallery-item"><img src="galeria/fotka5.jpeg" alt="Fotka 5"><div class="gallery-caption">Po čase sme začali viac tráviť spolu čas, na tejto fotke sme strašne tuff 🤩 </div></div>
+<div class="gallery-item"><img src="galeria/fotka6.jpeg" alt="Fotka 6"><div class="gallery-caption"></div> Postupom času sme si našli spoločné záujmy, ale najviac dominuje náš milovaný Tatran 💚🤍 </div>
+<div class="gallery-item"><img src="galeria/fotka15.jpeg" alt="Fotka 6"><div class="gallery-caption">30.4.2026 - Môj historicky PRVÝ pullup do Šarišskej poruby (viem že tú fotku nemáš rada, ale táto fotka je historic milestone)</div></div>
+<div class="gallery-item"><img src="galeria/fotka7.jpeg" alt="Fotka 7"><div class="gallery-caption"></div>You are so beautiful holy shit</div>
+<div class="gallery-item"><img src="galeria/fotka8.jpeg" alt="Fotka 8"><div class="gallery-caption"></div>Táto fotka je pre mňa veľmi špeciálna, pretože si pamätám to obdobie, kde si bola veľmi smutná, a tvoj úsmev mi v ten deň zlepšil náladu 😁</div>
+<div class="gallery-item"><img src="galeria/fotka9.jpeg" alt="Fotka 9"><div class="gallery-caption"></div>Tu sme spolu boli na Hiphop žije, ale tu sa už veci trochu začali kaziť, no deň to bol parádny 🙂</div>
+<div class="gallery-item"><img src="galeria/fotka10.jpeg" alt="Fotka 10"><div class="gallery-caption"></div>Táto fotka je jedna z mojich najobľúbenejších, symbolizuje pre mňa nádej a druhú šancu, ktorú si mi dala, za ktorú ti úprimne zo srdca ďakujem ❤️</div>
+<div class="gallery-item"><img src="galeria/fotka11.jpeg" alt="Fotka 11"><div class="gallery-caption"></div>31.10.2026 - Deň, kedy si mi bola ochotná dať svoju dôveru, a tak sme zase začali spolu chodiť 🥹</div>
+<div class="gallery-item"><img src="galeria/fotka12.jpeg" alt="Fotka 12"><div class="gallery-caption"></div>Každá chvíľa, ktorú s tebou trávim, je pre mňa veľmi vzácna</div>
+<div class="gallery-item"><img src="galeria/fotka13.jpeg" alt="Fotka 13"><div class="gallery-caption"></div>A aj keď máme svoje problémy, vždy si to vieme vyrozprávať, a to si na tebe veľmi vážim.</div>
+<div class="gallery-item"><img src="galeria/fotka14.jpeg" alt="Fotka 14"><div class="gallery-caption"></div>Nelka, si pre mňa veľmi špeciálna a ani slovami nedokážem opísať, ako veľmi ťa ľúbim som za teba extrémne vďačný, si najkrajšia žena na svete, a prajem ti iba to najlepšie!!! Ľúbim ťa ❤️ </div>
+
+      <button type="button" class="btn-secondary" onclick="goTo('screen-hub')">Späť</button>
+    </section>
+
+  </div>
+
+  <script>
+    const SECRET_PIN = "071025";
+
+    function goTo(screenId) {
+      const screens = document.querySelectorAll(".screen");
+      screens.forEach(function (screen) {
+        screen.classList.remove("active");
+      });
+
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function checkPin() {
+      const input = document.getElementById("pin-input");
+      const error = document.getElementById("pin-error");
+      const entered = String(input.value).trim();
+
+      if (entered === SECRET_PIN) {
+        error.textContent = "";
+        input.value = "";
+        goTo("screen-question");
+      } else {
+        error.textContent = "ty fakt nevieš kedy máme vyročie??? 😱😱😱";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    function handleNo() {
+      document.getElementById("question-msg").textContent =
+        "Nesprávne, skús znova 👀";
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      const unlockBtn = document.getElementById("unlock-btn");
+      const pinInput = document.getElementById("pin-input");
+
+      if (unlockBtn) {
+        unlockBtn.addEventListener("click", checkPin);
+      }
+
+      if (pinInput) {
+        pinInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            checkPin();
+          }
+        });
+      }
+    });
+  </script>
+  <!-- Skryté srdiečko, ktoré naskočí až po stlačení oboch bodiek -->
+
+<script>
+  (function () {
+    let cervenaKliknuta = false;
+    let modraKliknuta = false;
+
+    const srdieckoBtn = document.getElementById('srdiecko-btn');
+    const finaleCast = document.getElementById('finale-cast');
+
+    function skontrolujBodky() {
+      if (cervenaKliknuta && modraKliknuta && srdieckoBtn) {
+        srdieckoBtn.classList.remove('skryte');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const ciel = e.target.closest('button, a, span, div');
+      if (!ciel) return;
+
+      const text = ciel.textContent.trim();
+      if (text.includes('🔴')) {
+        cervenaKliknuta = true;
+        skontrolujBodky();
+      }
+      if (text.includes('🔵')) {
+        modraKliknuta = true;
+        skontrolujBodky();
+      }
+    });
+
+    srdieckoBtn?.addEventListener('click', () => {
+      if (!finaleCast) return;
+      finaleCast.classList.remove('skryte');
+      finaleCast.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  })();
+</script>
+</body>
+</html>
